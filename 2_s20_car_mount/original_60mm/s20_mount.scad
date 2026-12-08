@@ -63,7 +63,7 @@ jaw_lift = 0.4;            // jaw part only: groove, lips and the wall beside th
 scr_dx = 16;               // screws at +-scr_dx
 flange_h = 6;              // jaw flange under the beam (8 -> 6)
 jaw_reserve = 0.9;         // gap left between jaw flange and holder when the phone is clamped (0.4 bottomed out before the phone was tight)
-knob_d = 17; knob_h = 8;   // (22 x 12 -> 17 x 8: less below the phone)
+knob_d = 20; knob_h = 8;   // (22 x 12 -> 17 x 8: less below the phone; 17 -> 20: easier to turn, 12 mm left between the knobs)
 knob_cb = 2; knob_ct = 1;  // knob chamfers: hand side (bed side when printing) / jaw side
 top_contact_x0 = -10;      // top groove contacts the phone only for X > this (button relief on the left)
 btn_relief = 1.5;
