@@ -31,7 +31,7 @@ nut_af = 5.7;              // M3 nut pocket across flats (+clearance)
 
 /* [Plate & fan] */
 gap     = 3;               // phone back -> plate front: side exit for the fan air
-plate_t = 5;
+plate_t = 5.2;             // 5 -> 5.2 toward the fan (front face stays at gap): the fan and its M3 bolts sit 0.2 further back (bolt tips were 0.8 out of the front face, now 0.6)
 plate_w = 80;              // 11.5 mm of plate left on each side of the fan opening
 arm_w   = 62;              // width of the arm where it leaves the top block
 fan = 60; fan_depth = 25; fan_pitch = 50; fan_open = 57;
@@ -59,7 +59,7 @@ th_d = 10; th_p = 1.75; th_h = 0.8;  // printed thread: major diameter, pitch, d
 th_c = 0.30;               // radial clearance of the printed thread in the holder (0.35 -> 0.30: hole 0.1 smaller in diameter)
 jaw_hole_c = 0.2;          // radial clearance of the plain screw hole in the jaw (0.5 let the jaw shift back and forth)
 jaw_back_dy = 0.02;        // jaw front block back face (against the plate front face) made this much thicker toward the plate (+Y): closes the small gap seen on the print
-jaw_lift = 0.5;            // jaw part only: groove, lips and the wall beside the plate (d) come 0.5 closer to the flange, so the clamped jaw sits 0.5 higher (less below the phone). Holder and screws unchanged; flange-to-holder gap 0.9 -> 0.4
+jaw_lift = 0.4;            // jaw part only: groove, lips and the wall beside the plate (d) come 0.4 closer to the flange, so the clamped jaw sits 0.4 higher (less below the phone). Holder and screws unchanged (0.5 -> 0.4: phone contact 0.1 higher above the flange; flange-to-holder gap 0.3 -> 0.4 with the 0.1 deeper groove)
 scr_dx = 16;               // screws at +-scr_dx
 flange_h = 6;              // jaw flange under the beam (8 -> 6)
 jaw_reserve = 0.9;         // gap left between jaw flange and holder when the phone is clamped (0.4 bottomed out before the phone was tight)
@@ -107,7 +107,7 @@ yc     = -pT/2;
 y_pf   = gap;
 y_pb   = gap + plate_t;
 y_bf   = -9.45;            // front face of top block and jaw
-rail_d = th_d + 6;         // depth of the beam behind the plate
+rail_d = th_d + 11 - plate_t;   // depth of the beam behind the plate (beam back face kept at y = gap + th_d + 11 = 24 with the thicker plate)
 y_rb   = y_pb + rail_d;
 z_jb   = gr_depth - jaw_h;
 plate_bot = z_jb + flange_h + jaw_reserve;
