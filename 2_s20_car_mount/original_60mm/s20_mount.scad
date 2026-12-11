@@ -60,7 +60,7 @@ th_c = 0.30;               // radial clearance of the printed thread in the hold
 jaw_hole_c = 0.2;          // radial clearance of the plain screw hole in the jaw (0.5 let the jaw shift back and forth)
 jaw_back_dy = 0.02;        // jaw front block back face (against the plate front face) made this much thicker toward the plate (+Y): closes the small gap seen on the print
 jaw_lift = 0.4;            // jaw part only: groove, lips and the wall beside the plate (d) come 0.4 closer to the flange, so the clamped jaw sits 0.4 higher (less below the phone). Holder and screws unchanged (0.5 -> 0.4: phone contact 0.1 higher above the flange; flange-to-holder gap 0.3 -> 0.4 with the 0.1 deeper groove)
-                           // s20_jaw_low.stl / s20_jaw_plus_low.stl: same jaws with the previous jaw_lift = 0.5 (phone contact 0.1 lower),
+                           // s20_jaw_low.stl / s20_jaw_plus_low.stl: same jaws with the previous jaw_lift = 0.5 (phone contact 0.1 lower, room for an anti-slip sticker),
                            // made with -D jaw_lift=0.5 and part = "print_jaw" / "print_jaw_plus"
 scr_dx = 16;               // screws at +-scr_dx
 flange_h = 6;              // jaw flange under the beam (8 -> 6)

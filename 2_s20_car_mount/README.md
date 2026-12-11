@@ -14,11 +14,14 @@
 | 홀더 | 1 | `s20_holder.stl` | `s20_small_holder.stl` |
 | 아래 턱 (S20) | 1 | `s20_jaw.stl` | `s20_small_jaw.stl` |
 | 아래 턱 (S20+) | 1 | `s20_jaw_plus.stl` | `s20_small_jaw_plus.stl` |
+| 아래 턱 (S20, 미끄럼방지 스티커용) | 1 | `s20_jaw_low.stl` | `s20_small_jaw_low.stl` |
+| 아래 턱 (S20+, 미끄럼방지 스티커용) | 1 | `s20_jaw_plus_low.stl` | `s20_small_jaw_plus_low.stl` |
 | 조임 나사 | **2** | `s20_screw.stl` | `s20_small_screw.stl` |
 | 버클 | 1 | `s20_buckle.stl` | `s20_small_buckle.stl` |
 | 베이스 | 1 | `s20_base.stl` | `s20_small_base.stl` |
 
 - 아래 턱은 폰에 맞는 것 하나만 뽑는다.
+- `_low` 아래 턱은 폰 닿는 홈이 0.1mm 낮다. 홈에 미끄럼방지 스티커를 붙일 때 이것을 쓴다.
 - 홀더는 옆으로 눕혀서 출력한다.
 
 ## 구매할 것

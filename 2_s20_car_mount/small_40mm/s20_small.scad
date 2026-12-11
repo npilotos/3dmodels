@@ -61,7 +61,9 @@ th_d = 8; th_p = 1.75; th_h = 0.8;   // printed thread: M8 x 1.75, depth 0.8 = s
 th_c = 0.30;               // radial clearance of the printed thread in the holder (0.35 -> 0.30: hole 0.1 smaller in diameter)
 jaw_hole_c = 0.2;          // radial clearance of the plain screw hole in the jaw (0.5 let the jaw shift back and forth)
 jaw_back_dy = 0.02;        // jaw front block back face (against the plate front face) made this much thicker toward the plate (+Y): closes the small gap seen on the print
-jaw_lift = 0;              // small version: not used (jaw_h already 0.5 lower, holder made to match)
+jaw_lift = 0;              // small version: 0 (jaw_h already 0.5 lower, holder made to match)
+                           // s20_small_jaw_low.stl / s20_small_jaw_plus_low.stl: jaw_lift = 0.1 (phone contact 0.1 lower, room for an anti-slip sticker),
+                           // made with -D jaw_lift=0.1 and part = "print_jaw" / "print_jaw_plus"
 scr_dx = 15;               // screws at +-scr_dx (16 -> 15)
 flange_h = 5;              // jaw flange under the beam (8 -> 6 -> 5)
 jaw_reserve = 0.9;         // gap left between jaw flange and holder when the phone is clamped (0.4 bottomed out before the phone was tight)
@@ -81,16 +83,17 @@ rs = 3.2;                  // 45 deg slope run under the rail lips
 bk_bot = -10;              // buckle bottom face (joins the holder foot); top face is z=0
 rail_h = 8; rail_out = 21;
 bp_w = 44; bp_t = 3;       // base plate (glass face at z = bp_t)
-bp_y0 = -22; bp_y1 = 26;
-rail_y0 = -20;             // rail entry end
-bk_front = 23;             // buckle front face = end wall of the base (seated position, buckle fills the slot)
+bp_y0 = -20; bp_y1 = 28;   // glass plate 48 long (back to the original glass area); the rail block stays 40 (rb_y0..rb_y1)
+rail_y0 = -14;             // rail entry end (-20 -> -14)
+bk_front = 21;             // (23 -> 21: buckle 43 -> 35 long) buckle front face = end wall of the base (seated position, buckle fills the slot)
+rb_y0 = rail_y0 - 2; rb_y1 = bk_front + 3;   // rail block outline: 2 mm before the rail entry, 3 mm end wall
 rib_w = 4; rib_h = 2;      // center guide rib on the base (clearance fit)
-foot_w = 24; foot_t = 6; foot_y0 = -15;
+foot_w = 24; foot_t = 6; foot_y0 = rail_y0;   // foot spans the whole (shorter) buckle
 // Buckle-to-foot joint: dovetail tongue under the buckle, pressed into a dovetail slot in the foot.
 // The slot runs along X (vertical when the holder prints on its side), closed at -X (the stop), open at +X.
 // Both taper along X, so the tongue slides in freely and only gets tight over the last few mm.
-dv_yc = 4;                 // slot centre (rail frame y)
-dv_w  = 9;                 // slot half width at the foot face, at the closed end
+dv_yc = (foot_y0 + bk_front)/2;   // slot centre (rail frame y): middle of the foot
+dv_w  = 9;                 // slot half width at the foot face, at the closed end (~6 mm walls in the 35 mm foot)
 dv_d  = 3.5;               // slot depth into the foot
 dv_a  = 30;                // dovetail flank angle from vertical (buckle prints it pointing up: < 45 deg)
 dv_t  = 1;                 // taper per side along X (deg)
@@ -145,6 +148,8 @@ hw  = plate_w/2;
 rib_in = fan/2 + 0.5;      // side ribs start just outside the fan
 rib_land = 1;              // flat left on the back of the rib (so it does not end in a knife edge)
 rib_d  = hw - rib_land - rib_in; // rib depth behind the plate = its width, so the inner face is 45 deg
+rib_cut = 1;               // rib tip cut off square: rib 1 shallower, flat back face rib_land + rib_cut = 2 wide (no 45 deg chamfer)
+rib_back = y_pb + rib_d - rib_cut;  // back face of the rib
 
 // wing/neck cross-section (x, z) for half width w, down to zb
 // The section is a T (wing + neck), so it is built from two convex parts; hull() of the whole T would fill the notch.
@@ -207,8 +212,8 @@ module holder() {
       // They start inside the beam and run out into the plate at 45 deg below the chamfered top edge,
       // so no rib corner sticks out past the chamfers of the beam and the top of the plate.
       for (sx=[-1,1]) hull() {
-        translate([0, 0, rail_top-1]) linear_extrude(top_h-ch-rib_d-(rail_top-1)) polygon([
-          [sx*hw, y_pb-1], [sx*hw, y_pb+rib_d], [sx*(hw-rib_land), y_pb+rib_d], [sx*rib_in, y_pb], [sx*rib_in, y_pb-1]]);
+        translate([0, 0, rail_top-1]) linear_extrude(top_h-ch-(rib_back-y_pb)-(rail_top-1)) polygon([
+          [sx*hw, y_pb-1], [sx*hw, rib_back], [sx*(rib_in+rib_back-y_pb), rib_back], [sx*rib_in, y_pb], [sx*rib_in, y_pb-1]]);
         translate([0, 0, top_h-ch-eps]) linear_extrude(eps) polygon([
           [sx*hw, y_pb-1], [sx*hw, y_pb], [sx*rib_in, y_pb], [sx*rib_in, y_pb-1]]);
       }
@@ -306,10 +311,11 @@ module buckle() {
 }
 
 // ---------- base (rail frame, glass face at z = bp_t) ----------
-module base_outline() translate([0, (bp_y0+bp_y1)/2]) offset(r=6) square([bp_w-12, bp_y1-bp_y0-12], center=true);
+module round_rect(y0, y1) translate([0, (y0+y1)/2]) offset(r=6) square([bp_w-12, y1-y0-12], center=true);
+module base_outline() round_rect(bp_y0, bp_y1);   // glass plate
 module rail_fp() intersection() {
-  translate([-rail_out, rail_y0]) square([2*rail_out, bp_y1-rail_y0]);
-  offset(delta=-0.8) base_outline();
+  translate([-rail_out, rail_y0]) square([2*rail_out, rb_y1-rail_y0]);
+  offset(delta=-0.8) round_rect(rb_y0, rb_y1);
 }
 module base() {
   bc = 1.2;
