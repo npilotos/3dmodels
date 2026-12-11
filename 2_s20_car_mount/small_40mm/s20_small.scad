@@ -11,7 +11,9 @@
 part = "assembly";
 
 /* [Windshield] */
-glass_angle = 25;          // windshield angle from horizontal (deg)
+glass_angle = 25;          // windshield angle from horizontal (deg). Buckle groups: 25 / 30 / 35
+holder_angle = 25;         // the holder is made for this angle and is the same for every car;
+                           // the buckle takes the difference glass_angle - holder_angle as a wedge
 
 /* [Phone: Galaxy S20] */
 pL = 151.7; pW = 69.1; pT = 7.9;
@@ -125,7 +127,18 @@ scr_len = flange_h + jaw_reserve + (rail_top - plate_bot) - 0.8;
 stop_y = bk_front;         // end wall of the base slot
 function wy(y) = rw - (y - rail_y0) * tan(taper);
 
-module glassframe() translate([0, My, Mz]) rotate([-glass_angle, 0, 0]) children();
+// Wedge buckle: the holder frame is the rail frame of a holder_angle glass. The glass (rail) frame is the
+// holder frame turned by wedge_a about a hinge line along X on the foot face. The hinge sits inside the buckle,
+// so the thin end comes closer to the base by as much as the thick end grows (hinge in the middle), but by no
+// more than wedge_lift: the foot face is only 2 mm below the rail block at holder_angle, and the rail block
+// covers the whole buckle length. 30 deg: hinge in the middle (1.5 / 1.5), 35 deg: thin end 1.5, thick end 4.4.
+wedge_a = glass_angle - holder_angle;
+wedge_lift = 1.5;          // most the thin end may come up: 2 mm gap to the rail block at holder_angle, 2 - wedge_lift left (1 -> 1.5: thick end 0.5 lower)
+wedge_l = (wedge_a == 0) ? 0 : min(wedge_lift, (bk_front - foot_y0)/2 * abs(sin(wedge_a)));   // thin end lift used
+wedge_p = [0, (wedge_a >= 0 ? bk_front : foot_y0) - (wedge_a == 0 ? 0 : wedge_l / sin(wedge_a)), bk_bot];
+module to_holder() translate(wedge_p) rotate([wedge_a, 0, 0]) translate(-wedge_p) children();   // holder frame -> rail frame
+module holderframe() translate([0, My, Mz]) rotate([-holder_angle, 0, 0]) children();
+module glassframe() holderframe() translate(wedge_p) rotate([-wedge_a, 0, 0]) translate(-wedge_p) children();
 
 module yz_cyl(r, y0, y1, fn=$fn) translate([0, y1, 0]) rotate([90,0,0]) cylinder(r=r, h=y1-y0, $fn=fn);
 module x_cyl(r, x0, x1) translate([x0,0,0]) rotate([0,90,0]) cylinder(r=r, h=x1-x0);
@@ -219,14 +232,14 @@ module holder() {
       }
       hull() {                                                          // arm
         cbox([-arm_w/2, y_bf, top_h-3], [arm_w/2, y_pb, top_h], ch);
-        glassframe() foot();
+        holderframe() foot();
       }
     }
     // bevel on the top back edge of the beam
     along_x(-hw-1, hw+1) polygon([[y_rb-beam_bev, rail_top+eps], [y_rb+eps, rail_top+eps], [y_rb+eps, rail_top-beam_bev]]);
     // dovetail slot for the buckle: closed at -X, open through everything on the +X side (up when printing)
-    glassframe() dovetail(dv_x0, 80, dv_d, 0, bk_bot+1);
-    glassframe() pin_hole([1, 0]);                                     // holder prints with +X up
+    holderframe() dovetail(dv_x0, 80, dv_d, 0, bk_bot+1);
+    holderframe() pin_hole([1, 0]);                                     // holder prints with +X up
     // top groove (contact zone) + raised groove for button relief, 45 deg transition (prints without support)
     translate([0, yc, pW-gr_R]) x_cyl(gr_R, -plate_w, plate_w);
     hull() {
@@ -293,6 +306,12 @@ module screw() {
 module screws() for (sx=[-1,1]) translate([sx*scr_dx, y_scr, z_jb+jaw_lift-knob_h])
   rotate(360*(z_jb+jaw_lift-(plate_bot-1))/th_p) screw();
 
+// bottom face of the buckle body (thin slab), the footprint the holder foot sits against
+module buckle_floor() intersection() {
+  taper_body(rail_y0, bk_front, bk_bot, 0, fit, ch);
+  translate([-50, rail_y0 - 1, bk_bot]) cube([100, bk_front - rail_y0 + 2, eps]);
+}
+
 // ---------- buckle (rail frame, seated against the end wall) ----------
 // Separate part: printed top face down, so the rail faces come out clean (no support marks).
 // Pressed onto the holder foot with the dovetail tongue: slid in from the +X side up to the closed end of the slot,
@@ -301,12 +320,20 @@ module screws() for (sx=[-1,1]) translate([sx*scr_dx, y_scr, z_jb+jaw_lift-knob_
 module buckle() {
   difference() {
     union() {
-      taper_body(rail_y0, bk_front, bk_bot, 0, fit, ch);
-      dovetail(dv_x0, dv_x1, dv_d - dv_c, dv_i, bk_bot + 0.5);
+      // body + wedge from the buckle bottom (rail frame) to the holder foot face (holder frame), same footprint,
+      // trimmed to the foot face (near the thin end the foot face is above the buckle bottom)
+      intersection() {
+        union() {
+          taper_body(rail_y0, bk_front, bk_bot, 0, fit, ch);
+          if (wedge_a != 0) hull() { buckle_floor(); to_holder() buckle_floor(); }
+        }
+        if (wedge_a != 0) to_holder() translate([-100, -100, bk_bot]) cube([200, 200, 100]);
+      }
+      to_holder() dovetail(dv_x0, dv_x1, dv_d - dv_c, dv_i, bk_bot + 0.5);
     }
     // groove for the center guide rib
     translate([-rib_w/2-0.3, rail_y0-1, -rib_h-0.6]) cube([rib_w+0.6, bk_front-rail_y0+2, rib_h+2]);
-    pin_hole([0, -1]);                                                 // buckle prints top face down: rail -z is up
+    to_holder() pin_hole([0, -1]);                                     // buckle prints top face down: rail -z is up
   }
 }
 
